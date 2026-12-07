@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>2048</title><style>*{box-sizing:border-box}body{margin:0;background:#0f1020;color:#fff;font-family:system-ui,sans-serif;text-align:center}canvas{background:#000;max-width:96vw;max-height:84vh;touch-action:none}.hint{color:#aab;margin:6px}</style><p class=hint>Arrow keys / swipe. R restarts.</p><canvas id=c width=400 height=400></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');let g,sc,over;
+function add(){const e=[];g.forEach((r,i)=>r.forEach((v,j)=>v||e.push([i,j])));if(e.length){const[i,j]=e[Math.random()*e.length|0];g[i][j]=Math.random()<.9?2:4}}
+function reset(){g=[...Array(4)].map(()=>[0,0,0,0]);sc=0;over=false;add();add()}reset();
+function slide(r){let a=r.filter(v=>v),o=[];for(let i=0;i<a.length;i++){if(a[i]==a[i+1]){o.push(a[i]*2);sc+=a[i]*2;i++}else o.push(a[i])}while(o.length<4)o.push(0);return o}
+function move(d){const b=JSON.stringify(g);
+ if(d==0)g=g.map(slide);if(d==2)g=g.map(r=>slide(r.slice().reverse()).reverse());
+ if(d==1||d==3){for(let j=0;j<4;j++){let col=g.map(r=>r[j]);col=d==1?slide(col):slide(col.reverse()).reverse();col.forEach((v,i)=>g[i][j]=v)}}
+ if(JSON.stringify(g)!=b)add();
+ over=!g.some((r,i)=>r.some((v,j)=>!v||(g[i][j+1]==v)||(g[i+1]&&g[i+1][j]==v)))}
+addEventListener('keydown',e=>{const m={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3}[e.key];if(m!==undefined){move(m);e.preventDefault()}if(e.key=='r')reset()});
+let sx,sy;c.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;if(over)reset()};c.onpointerup=e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?2:0):(dy>0?3:1))};
+const col={0:'#cdc1b4',2:'#eee4da',4:'#ede0c8',8:'#f2b179',16:'#f59563',32:'#f67c5f',64:'#f65e3b',128:'#edcf72',256:'#edcc61',512:'#edc850',1024:'#edc53f',2048:'#edc22e'};
+(function L(){x.fillStyle='#bbada0';x.fillRect(0,0,400,400);g.forEach((r,i)=>r.forEach((v,j)=>{x.fillStyle=col[v]||'#3c3a32';x.fillRect(j*98+8,i*98+8,90,90);if(v){x.fillStyle=v<8?'#776e65':'#fff';x.font='bold '+(v>999?28:36)+'px sans-serif';x.textAlign='center';x.fillText(v,j*98+53,i*98+64)}}));
+x.fillStyle='#fff';x.font='bold 14px sans-serif';x.textAlign='left';x.fillText('Score '+sc,4,12);if(over){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,400,400);x.fillStyle='#fff';x.textAlign='center';x.font='bold 32px sans-serif';x.fillText('Game over – tap / R',200,200)}requestAnimationFrame(L)})();
+</script>
