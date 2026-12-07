@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Flappy Bird</title><style>*{box-sizing:border-box}body{margin:0;background:#0f1020;color:#fff;font-family:system-ui,sans-serif;text-align:center}canvas{background:#000;max-width:96vw;max-height:80vh;touch-action:none}.hint{color:#aab;margin:6px}</style><div style="padding:6px"></div><p class=hint>Space / click / tap to flap</p><canvas id=c width=400 height=600></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');let y,v,p,sc,dead,t,best=0,started;
+function reset(){y=300;v=0;p=[];sc=0;dead=false;t=0;started=false}reset();
+function flap(){if(dead){if(t>20)reset();return}started=true;v=-7.5}
+addEventListener('keydown',e=>{if(e.key==' '){flap();e.preventDefault()}});c.onpointerdown=flap;
+function step(){t++;if(dead)return;if(!started)return;v+=.45;y+=v;
+if(t%90==0)p.push({x:400,g:130+Math.random()*250,s:0});
+p.forEach(o=>{o.x-=3;if(!o.s&&o.x<60){o.s=1;sc++}if(o.x<90&&o.x>20&&(y<o.g-65||y>o.g+65-0))dead=true,t=0});
+p=p.filter(o=>o.x>-60);if(y>580||y<0)dead=true,t=0;if(dead)best=Math.max(best,sc)}
+function draw(){x.fillStyle='#6cf';x.fillRect(0,0,400,600);x.fillStyle='#3a3';p.forEach(o=>{x.fillRect(o.x,0,50,o.g-65);x.fillRect(o.x,o.g+65,50,600)});
+x.fillStyle='#da3';x.fillRect(0,585,400,15);x.fillStyle='#fd2';x.beginPath();x.arc(60,y,14,0,7);x.fill();x.fillStyle='#f60';x.fillRect(68,y-2,12,6);x.fillStyle='#000';x.fillRect(62,y-7,4,4);
+x.fillStyle='#fff';x.font='bold 36px sans-serif';x.textAlign='center';x.fillText(sc,200,60);x.font='16px sans-serif';x.fillText('Best '+best,200,84);
+if(!started){x.fillText('Tap to start',200,300)}if(dead){x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,250,400,100);x.fillStyle='#fff';x.font='bold 30px sans-serif';x.fillText('Game over – tap',200,310)}}
+(function L(){step();draw();requestAnimationFrame(L)})();
+</script>

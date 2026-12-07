@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Dino Run</title><style>*{box-sizing:border-box}body{margin:0;background:#0f1020;color:#fff;font-family:system-ui,sans-serif;text-align:center}canvas{background:#000;max-width:96vw;max-height:80vh;touch-action:none}.hint{color:#aab;margin:6px}</style><div style="padding:6px"></div><p class=hint>Space / ↑ / tap to jump, ↓ to duck</p><canvas id=c width=700 height=220></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');let y,v,o,sp,sc,dead,t,best=0,duck;
+function reset(){y=0;v=0;o=[];sp=6;sc=0;dead=false;t=0}reset();
+function jump(){if(dead){reset();return}if(y==0)v=13}
+addEventListener('keydown',e=>{if(e.key==' '||e.key=='ArrowUp'){jump();e.preventDefault()}if(e.key=='ArrowDown'){duck=1;e.preventDefault()}});addEventListener('keyup',e=>{if(e.key=='ArrowDown')duck=0});c.onpointerdown=jump;
+function step(){if(dead)return;t++;sc+=sp/20;sp=6+t/500;if(y>0||v>0){y+=v;v-=.7;if(y<=0){y=0;v=0}}
+if(t%Math.max(40,90-t/50|0)==0&&Math.random()<.9)o.push(Math.random()<.25&&t>600?{x:700,w:34,h:14,fy:40,bird:1}:{x:700,w:18+Math.random()*20,h:30+Math.random()*20,fy:0});
+o.forEach(q=>q.x-=sp);o=o.filter(q=>q.x>-50);
+const dh=duck&&y==0?24:44;for(const q of o)if(q.x<64&&q.x+q.w>30&&y<q.fy+q.h&&y+dh>q.fy){dead=true;best=Math.max(best,sc|0)}}
+function draw(){x.fillStyle='#f7f7f7';x.fillRect(0,0,700,220);x.fillStyle='#555';x.fillRect(0,180,700,2);
+const dh=duck&&y==0?24:44;x.fillRect(30,180-y-dh,34,dh);x.fillRect(50,180-y-dh-6,18,12);
+x.fillStyle='#262';o.forEach(q=>{x.fillStyle=q.bird?'#a33':'#262';x.fillRect(q.x,180-q.fy-q.h,q.w,q.h)});
+x.fillStyle='#333';x.font='bold 18px monospace';x.textAlign='right';x.fillText('HI '+best+'  '+(sc|0),690,24);
+if(dead){x.textAlign='center';x.font='bold 28px monospace';x.fillText('GAME OVER – tap / Space',350,100)}}
+(function L(){step();draw();requestAnimationFrame(L)})();
+</script>

@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Subway Runner</title><style>*{box-sizing:border-box}body{margin:0;background:#0f1020;color:#fff;font-family:system-ui,sans-serif;text-align:center}canvas{background:#000;max-width:96vw;max-height:80vh;touch-action:none}.hint{color:#aab;margin:6px}</style><div style="padding:6px"></div><p class=hint>←/→ change lane, ↑ jump, ↓ slide (or swipe). Space to restart.</p><canvas id=c width=480 height=640></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=480,H=640;
+let lane,tx,px,py,vy,slide,obs,coins,score,coinN,speed,t,dead,best=0;
+function reset(){lane=1;px=tx=1;py=0;vy=0;slide=0;obs=[];coins=[];score=0;coinN=0;speed=6;t=0;dead=false}
+reset();
+const lx=l=>W/2+(l-1)*130;
+function mv(d){if(dead)return;lane=Math.max(0,Math.min(2,lane+d))}
+function jump(){if(py==0&&!dead){vy=15;slide=0}}
+function dn(){if(dead)return;slide=40;if(py>0)vy=-18}
+addEventListener('keydown',e=>{if(e.key=='ArrowLeft'||e.key=='a')mv(-1);if(e.key=='ArrowRight'||e.key=='d')mv(1);if(e.key=='ArrowUp'||e.key=='w')jump();if(e.key=='ArrowDown'||e.key=='s')dn();if(e.key==' '){if(dead)reset();else jump()}if(e.key.startsWith('Arrow'))e.preventDefault()});
+let sx,sy;c.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;if(dead)reset()});
+c.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)<20&&Math.abs(dy)<20)return;if(Math.abs(dx)>Math.abs(dy))mv(dx>0?1:-1);else dy<0?jump():dn()});
+function step(){if(dead)return;t++;speed=6+t/600;score+=speed/10;
+px+=(lane-px)*.25;
+if(py>0||vy>0){py+=vy;vy-=.9;if(py<=0){py=0;vy=0}}if(slide>0)slide--;
+if(t%Math.max(25,60-t/100|0)==0){const l=Math.random()*3|0,k=Math.random();
+ obs.push({l,y:-80,type:k<.4?'train':k<.7?'low':'high',h:k<.4?160:50});
+ if(Math.random()<.7){const cl=Math.random()*3|0;for(let i=0;i<4;i++)coins.push({l:cl,y:-300-i*50})}}
+obs.forEach(o=>o.y+=speed);coins.forEach(o=>o.y+=speed);
+obs=obs.filter(o=>o.y<H+200);coins=coins.filter(o=>o.y<H+50&&!o.got);
+const py0=520;
+for(const o of obs){if(Math.abs(o.l-px)<.5&&o.y+o.h>py0-20&&o.y<py0+20){
+ const ok=o.type=='low'?py>40:o.type=='high'?slide>0&&py==0:false; if(!ok){dead=true;best=Math.max(best,score|0)}}}
+for(const o of coins)if(Math.abs(o.l-px)<.5&&Math.abs(o.y-(py0-py))<35){o.got=1;coinN++}}
+function draw(){x.fillStyle='#4a6a8a';x.fillRect(0,0,W,H);
+x.fillStyle='#333';x.fillRect(W/2-195,0,390,H);
+x.fillStyle='#777';for(let l=0;l<3;l++){x.fillRect(lx(l)-45,0,4,H);x.fillRect(lx(l)+41,0,4,H)}
+x.fillStyle='#a85';for(let i=0;i<H/40+1;i++)for(let l=0;l<3;l++)x.fillRect(lx(l)-45,(i*40+t*speed%40)%(H+40)-20,90,5);
+for(const o of obs){const cx=lx(o.l);
+ if(o.type=='train'){x.fillStyle='#c33';x.fillRect(cx-48,o.y,96,o.h);x.fillStyle='#fd5';x.fillRect(cx-35,o.y+o.h-30,70,20)}
+ else if(o.type=='low'){x.fillStyle='#e90';x.fillRect(cx-45,o.y+20,90,14);x.fillStyle='#fff';x.fillRect(cx-45,o.y+34,8,16);x.fillRect(cx+37,o.y+34,8,16)}
+ else{x.fillStyle='#e90';x.fillRect(cx-45,o.y,90,14);x.fillStyle='#fff';x.fillRect(cx-45,o.y,8,60);x.fillRect(cx+37,o.y,8,60)}}
+x.fillStyle='#fc0';for(const o of coins){x.beginPath();x.arc(lx(o.l),o.y,10,0,7);x.fill()}
+const X=W/2+(px-1)*130,Y=520-py;x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(X,520+10,20,7,0,0,7);x.fill();
+const hh=slide>0&&py==0?30:60;x.fillStyle='#3af';x.fillRect(X-16,Y-hh+10,32,hh-14);x.fillStyle='#fc9';x.beginPath();x.arc(X,Y-hh+4,11,0,7);x.fill();x.fillStyle='#e33';x.fillRect(X-12,Y-hh-8,24,7);
+x.fillStyle='#fff';x.font='bold 22px sans-serif';x.textAlign='left';x.fillText('Score '+(score|0),12,30);x.fillText('🪙 '+coinN,12,58);x.textAlign='right';x.fillText('Best '+best,W-12,30);
+if(dead){x.fillStyle='rgba(0,0,0,.7)';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.textAlign='center';x.font='bold 40px sans-serif';x.fillText('Busted!',W/2,H/2-10);x.font='20px sans-serif';x.fillText('Space / tap to retry',W/2,H/2+30)}}
+(function L(){step();draw();requestAnimationFrame(L)})();
+</script>
