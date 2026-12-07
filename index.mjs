@@ -4,7 +4,7 @@ import nodeStatic from 'node-static';
 
 
 const bare =  new Server('/bare/', '');
-const serve = new nodeStatic.Server('Site/');
+const serve = new nodeStatic.Server('Site/', { cache: 0 });
 const server = http.createServer();
 
 server.on('request', (request, response) => {
