@@ -1,0 +1,52 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Drive Mad</title><style>*{box-sizing:border-box}body{margin:0;background:#0f1020;color:#fff;font-family:system-ui,sans-serif;text-align:center}canvas{background:#000;max-width:96vw;max-height:80vh;touch-action:none}.hint{color:#aab;margin:6px}</style><div style="padding:6px"></div><p class=hint>→ / D gas, ← / A brake/reverse, Hold on tight! Don't land on your roof. Space restarts. (Touch: left/right half of screen)</p><canvas id=c width=800 height=450></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=800,H=450;
+const ter=X=>{const d=Math.min(1,X/1500);return 300+d*(Math.sin(X/180)*60+Math.sin(X/57)*18+Math.sin(X/400)*70)+(X<400?0:0)};
+let car,keys={},dead,best=0,coins,fuel,cam;
+function reset(){car={x:100,y:ter(100)-30,vx:0,vy:0,a:0,w:0};coins=[];for(let i=1;i<400;i++)if(Math.random()<.5)coins.push({x:i*130+Math.random()*50,got:0});fuel=100;dead=false;cam=0;score=0}
+let score=0;reset();
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==' ')reset();if(e.key.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect();if(dead)reset();(e.clientX-r.left<r.width/2?keys.arrowleft=1:keys.arrowright=1)});
+addEventListener('pointerup',()=>{keys.arrowleft=keys.arrowright=0});
+const R=14,L=34;
+function wheels(){const ca=Math.cos(car.a),sa=Math.sin(car.a);return[[car.x-L*ca,car.y-L*sa],[car.x+L*ca,car.y+L*sa]]}
+function step(){if(dead)return;
+const gas=keys.arrowright||keys.d,br=keys.arrowleft||keys.a;
+const ws=wheels();let touching=0,ground=0;
+car.vy+=.35;
+for(const[wx,wy]of ws){const g=ter(wx)-R;if(wy>g){touching++;car.y-=(wy-g)*.5;if(car.vy>0)car.vy*=.2}}
+car.x+=car.vx;car.y+=car.vy;
+// align angle to terrain slope
+const ws2=wheels(),h1=ter(ws2[0][0])-R,h2=ter(ws2[1][0])-R;
+const slope=Math.atan2(h2-h1,ws2[1][0]-ws2[0][0]);
+if(touching&&fuel>0){let d=slope-car.a;car.w+=d*.05;car.w*=.85;
+ if(gas){car.vx+=.12*Math.cos(slope);fuel-=.04;car.w-=.012}
+ if(br){car.vx-=.12;car.w+=.006}
+ car.vx-=Math.sin(slope)*.1;car.vx*=.99}
+else{car.w*=.99;if(gas)car.w+=.003;if(br)car.w-=.003;car.vx*=.999}
+if(touching&&!gas&&!br)car.vx*=.985;
+car.vx=Math.max(-3,Math.min(9,car.vx));
+car.a+=car.w;
+if(Math.abs(car.a-slope)>1.6&&touching){dead=true;best=Math.max(best,score)}
+if(car.y>1200){dead=true;best=Math.max(best,score)}
+for(const o of coins)if(!o.got&&Math.abs(o.x-car.x)<40&&Math.abs(ter(o.x)-45-car.y)<50){o.got=1;score+=10;fuel=Math.min(100,fuel+8)}
+score=Math.max(score,0);cam+=(car.x-250-cam)*.1;
+if(fuel<=0&&Math.abs(car.vx)<.1)dead=true;
+if(!dead&&!touching){}
+}
+function draw(){x.fillStyle='#8cf';x.fillRect(0,0,W,H);
+x.fillStyle='#9ac';for(let i=0;i<6;i++){const bx=((i*300-cam*.3)%1800+1800)%1800-300;x.beginPath();x.moveTo(bx,H);x.lineTo(bx+150,150);x.lineTo(bx+300,H);x.fill()}
+x.save();x.translate(-cam,0);
+x.fillStyle='#5a3';x.beginPath();x.moveTo(cam,H+400);for(let X=cam;X<=cam+W+10;X+=10)x.lineTo(X,ter(X));x.lineTo(cam+W+10,H+400);x.fill();
+x.strokeStyle='#3a2';x.lineWidth=5;x.beginPath();for(let X=cam;X<=cam+W+10;X+=10)X==cam?x.moveTo(X,ter(X)):x.lineTo(X,ter(X));x.stroke();
+x.fillStyle='#fc0';for(const o of coins)if(!o.got&&o.x>cam-20&&o.x<cam+W+20){x.beginPath();x.arc(o.x,ter(o.x)-45,9,0,7);x.fill()}
+x.save();x.translate(car.x,car.y);x.rotate(car.a);
+x.fillStyle=dead?'#777':'#e33';x.fillRect(-45,-30,90,24);x.fillRect(-20,-48,45,20);x.fillStyle='#bdf';x.fillRect(-14,-44,32,15);
+x.restore();
+for(const[wx,wy]of wheels()){x.fillStyle='#111';x.beginPath();x.arc(wx,wy,R,0,7);x.fill();x.fillStyle='#999';x.beginPath();x.arc(wx,wy,5,0,7);x.fill()}
+x.restore();
+x.fillStyle='#000';x.font='bold 20px sans-serif';x.textAlign='left';x.fillText('Distance '+((car.x-100)/50|0)+'m   Coins '+score/10,12,28);x.fillText('Fuel',12,54);
+x.fillStyle='#333';x.fillRect(60,40,120,14);x.fillStyle=fuel>25?'#3c3':'#e33';x.fillRect(60,40,fuel*1.2,14);
+if(dead){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.textAlign='center';x.font='bold 40px sans-serif';x.fillText('Crashed!',W/2,H/2);x.font='20px sans-serif';x.fillText('Space / tap to retry',W/2,H/2+34)}}
+(function Lp(){step();draw();requestAnimationFrame(Lp)})();
+</script>

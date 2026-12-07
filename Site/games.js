@@ -1,5 +1,15 @@
 var games = [
-    {name: "Flappy Bird", path: "games/flappybird/index.html"}
+    {name: "Flappy Bird", path: "games/flappybird/index.html"},
+    {name: "Subway Runner", path: "games/runner/index.html"},
+    {name: "Drive Mad", path: "games/drive/index.html"},
+    {name: "Snake", path: "games/snake/index.html"},
+    {name: "Flappy Clone", path: "games/flappy/index.html"},
+    {name: "Breakout", path: "games/breakout/index.html"},
+    {name: "Dino Run", path: "games/dino/index.html"},
+    {name: "2048", path: "games/g2048/index.html"},
+    {name: "Tetris", path: "games/tetris/index.html"},
+    {name: "Space Invaders", path: "games/invaders/index.html"},
+    {name: "Crossy Road", path: "games/crossy/index.html"}
 ];
 
 var glist = document.getElementById("gameslist");
