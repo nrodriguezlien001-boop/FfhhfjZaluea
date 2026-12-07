@@ -22,7 +22,7 @@ function updates() {
     }
 }
 
-if(localStorage.getItem("title").text != "") {
+if(localStorage.getItem("title")) {
     document.title = localStorage.getItem("title");
 }
 

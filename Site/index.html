@@ -5,44 +5,47 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0 shrink-to-fit=no">
     <link rel="icon" type="image/x-icon" href="./Site/images/logo.png">
-    <link rel="stylesheet" href="index.css">
-    <title>Zaluea | Home</title>
+    <link rel="stylesheet" href="home.css">
+    <title>andyum | Home</title>
 </head>
 <body>
-    <div class="bar">
-        <div class="main_title"><a href="/">andyum</a></div>
-        <div class="button games"><a href="games.html">Games</a></div>
-        <div class="button ytlink" onclick="quickLink('hvtrs8%2F-wuw%2Cymuvu%60e%2Ccmm-')">YouTube</div>
-        <div class="button tabconfig" onclick="settings()">Tab Config</div>
-        <div class="button updates_btn" onclick="updates()">Updates</div>
-        <div class="settings" id="settings">
-
-            <div class="settingsstuff title_main">Settings</div>
-            <center>
-                <input class="setTitle" placeholder="Title" onkeyup="titleSet(this.value)">
-                <input class="setIco" placeholder="Icon" onkeyup="iconSet(this.value)">
-                <div class="resetButton" onclick="reset()">Reset</div>
-            </center>
-        </div>
-        <div class="updates" id="updates">
-            <div class="updatetitle title_updates">Updates</div>
-            <center>
-                <div class="updatespage" id="updatespage"></div>
-            </center>
-        </div>
+    <div class="bg"></div>
+    <div class="topbar"><div class="url">andyum://newtab</div></div>
+    <div class="panel" id="settings">
+        <div class="ttl">Tab Config</div>
+        <input class="setTitle" placeholder="Title" onkeyup="titleSet(this.value)">
+        <input class="setIco" placeholder="Icon" onkeyup="iconSet(this.value)">
+        <div class="resetButton" onclick="reset()">Reset</div>
     </div>
-    <div class="title">Ultraviolet</div>
-    <a href="#" target="_parent">Opens the linked document in the parent frame</a>
-    <center>
+    <div class="panel" id="updates">
+        <div class="ttl">Updates</div>
+        <div class="updatespage" id="updatespage"></div>
+    </div>
+    <main class="hero">
+        <h1>andyum</h1>
+        <p class="tag">search anything, go anywhere</p>
+        <div id="clock"></div>
         <form>
-            <input placeholder="Type or search a URL">
-            <div class="links">
+            <div class="search"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Search anything" autofocus></div>
         </form>
-    </center>
+        <div class="shortcuts">
+            <a onclick="quickLink('hvtrs8%2F-wuw%2Cymuvu%60e%2Ccmm-')"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>YouTube</a>
+            <a href="games.html"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4"/></svg></span>Games</a>
+        </div>
+    </main>
+    <nav class="dock">
+        <div class="logo"></div>
+        <a href="games.html" title="Games"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg></a>
+        <a class="active" href="/" title="Search"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+        <div onclick="quickLink('hvtrs8%2F-wuw%2Cymuvu%60e%2Ccmm-')" title="YouTube"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>
+        <div onclick="updates()" title="Updates"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 20a2 2 0 0 0 4 0"/></svg></div>
+        <div onclick="settings()" title="Tab Config"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></div>
+    </nav>
     <script src="uv/uv.bundle.js"></script>
     <script src="uv/uv.config.js"></script>
     <script src="index.js"></script>
     <script src="updates.js"></script>
     <script src="site.js"></script>
+    <script>const c=document.getElementById("clock");setInterval(()=>c.textContent=new Date().toLocaleTimeString(),1000);c.textContent=new Date().toLocaleTimeString()</script>
 </body>
 </html>

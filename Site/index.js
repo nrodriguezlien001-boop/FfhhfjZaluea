@@ -1,11 +1,11 @@
 const form = document.querySelector('form');
-const input = document.querySelector('input');
+const input = form.querySelector('input');
 
 form.addEventListener('submit', async event => {
     event.preventDefault();
     window.navigator.serviceWorker.register('./sw.js', {
         scope: __uv$config.prefix
-    }).then(() => {
+    }).then(reg => waitForActive(reg)).then(() => {
         let url = input.value.trim();
         if (!isUrl(url)) url = 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(url);
         else if (!(url.startsWith('https://') || url.startsWith('http://'))) url = 'http://' + url;
@@ -22,4 +22,16 @@ function isUrl(val = ''){
 
 function quickLink(url1) {
     window.location.href = __uv$config.prefix + url1;
+}
+
+// Navigating before the service worker is active returns an empty (white) page.
+function waitForActive(reg) {
+    const sw = reg.active || reg.waiting || reg.installing;
+    if (!sw || sw.state === 'activated') return Promise.resolve();
+    return new Promise(resolve => {
+        sw.addEventListener('statechange', () => {
+            if (sw.state === 'activated') resolve();
+        });
+        setTimeout(resolve, 5000);
+    });
 }
