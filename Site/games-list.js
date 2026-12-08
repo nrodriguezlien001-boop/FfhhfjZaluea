@@ -9,7 +9,11 @@ var games = [
     {name: "2048", path: "games/g2048/index.html"},
     {name: "Tetris", path: "games/tetris/index.html"},
     {name: "Space Invaders", path: "games/invaders/index.html"},
-    {name: "Crossy Road", path: "games/crossy/index.html"}
+    {name: "Crossy Road", path: "games/crossy/index.html"},
+    {name: "Minesweeper", path: "games/mines/index.html"},
+    {name: "Pong", path: "games/pong/index.html"},
+    {name: "Tic-Tac-Toe", path: "games/ttt/index.html"},
+    {name: "Pac-Man", path: "games/pacman/index.html"}
 ];
 
 var glist = document.getElementById("gameslist");

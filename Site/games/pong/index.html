@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Pong</title><style>*{box-sizing:border-box}body{margin:0;background:#0f1020;color:#fff;font-family:system-ui,sans-serif;text-align:center}canvas{background:#000;max-width:96vw;max-height:84vh;touch-action:none}.hint{color:#aab;margin:6px}</style><p class=hint>Mouse / finger / ↑↓ moves your paddle. First to 7 wins.</p><canvas id=c width=600 height=400></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');let py,ay,b,ps,as,over,k={};
+function serve(d){b={x:300,y:200,vx:5*d,vy:(Math.random()*4-2)}}
+function reset(){py=ay=160;ps=as=0;over=false;serve(1)}reset();
+addEventListener('keydown',e=>{k[e.key]=1;if(e.key==' '&&over)reset();if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>k[e.key]=0);
+function mp(e){const r=c.getBoundingClientRect();py=(e.clientY-r.top)*400/r.height-40}c.onpointermove=mp;c.onpointerdown=e=>{mp(e);if(over)reset()};
+function step(){if(over)return;if(k.ArrowUp)py-=7;if(k.ArrowDown)py+=7;py=Math.max(0,Math.min(320,py));
+const t=b.y-40;ay+=Math.max(-4.2,Math.min(4.2,t-ay));ay=Math.max(0,Math.min(320,ay));
+b.x+=b.vx;b.y+=b.vy;if(b.y<6||b.y>394)b.vy*=-1;
+if(b.vx<0&&b.x<30&&b.x>14&&b.y>py&&b.y<py+80){b.vx=Math.min(11,-b.vx*1.06);b.vy=(b.y-py-40)/6}
+if(b.vx>0&&b.x>570&&b.x<586&&b.y>ay&&b.y<ay+80){b.vx=-Math.min(11,b.vx*1.06);b.vy=(b.y-ay-40)/6}
+if(b.x<0){as++;serve(1)}if(b.x>600){ps++;serve(-1)}if(ps>=7||as>=7)over=true}
+(function L(){step();x.fillStyle='#000';x.fillRect(0,0,600,400);x.fillStyle='#444';for(let i=0;i<400;i+=24)x.fillRect(298,i,4,12);
+x.fillStyle='#fff';x.fillRect(14,py,10,80);x.fillRect(576,ay,10,80);x.beginPath();x.arc(b.x,b.y,7,0,7);x.fill();x.font='bold 40px sans-serif';x.textAlign='center';x.fillText(ps,240,50);x.fillText(as,360,50);
+if(over){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,600,400);x.fillStyle='#fff';x.fillText(ps>as?'You win!':'You lose',300,200);x.font='20px sans-serif';x.fillText('Tap / Space to play again',300,235)}requestAnimationFrame(L)})();
+</script>
