@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Minesweeper</title><style>*{box-sizing:border-box}body{margin:0;background:#0f1020;color:#fff;font-family:system-ui,sans-serif;text-align:center}canvas{background:#000;max-width:96vw;max-height:84vh;touch-action:none}.hint{color:#aab;margin:6px}</style><p class=hint>Tap to reveal. Tap the 🚩 button to switch to flag mode (or right-click).</p><canvas id=c width=360 height=420></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),N=9,S=40,M=10;let g,first,over,won,flag=false;
+function reset(){g=[...Array(N)].map(()=>[...Array(N)].map(()=>({m:0,r:0,f:0,n:0})));first=true;over=won=false}reset();
+function nb(i,j,f){for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const y=i+a,z=j+b;if((a||b)&&y>=0&&z>=0&&y<N&&z<N)f(y,z,g[y][z])}}
+function place(si,sj){let n=0;while(n<M){const i=Math.random()*N|0,j=Math.random()*N|0;if(g[i][j].m||(Math.abs(i-si)<2&&Math.abs(j-sj)<2))continue;g[i][j].m=1;n++}
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++)nb(i,j,(y,z,q)=>{if(q.m)g[i][j].n++})}
+function reveal(i,j){const q=g[i][j];if(q.r||q.f)return;q.r=1;if(q.m){over=true;return}if(!q.n)nb(i,j,(y,z)=>reveal(y,z))}
+function act(i,j,fl){if(over||won)return;const q=g[i][j];if(fl){if(!q.r)q.f=!q.f;return}if(first){place(i,j);first=false}reveal(i,j);if(!over&&g.every(r=>r.every(q=>q.m||q.r)))won=true}
+c.oncontextmenu=e=>e.preventDefault();
+c.onpointerdown=e=>{const r=c.getBoundingClientRect(),px=(e.clientX-r.left)*360/r.width,py=(e.clientY-r.top)*420/r.height;
+ if(py>=360){if(px<180)flag=!flag;else reset();return}if(over||won){reset();return}act(py/S|0,px/S|0,flag||e.button==2)};
+const col=['','#39f','#3a3','#f44','#a3f','#f80','#0cc','#000','#888'];
+(function L(){x.fillStyle='#222';x.fillRect(0,0,360,420);x.font='bold 22px sans-serif';x.textAlign='center';x.textBaseline='middle';
+g.forEach((r,i)=>r.forEach((q,j)=>{x.fillStyle=q.r?'#ddd':'#778';x.fillRect(j*S+1,i*S+1,S-2,S-2);
+ if(q.r&&q.m){x.fillText('💣',j*S+20,i*S+21)}else if(q.r&&q.n){x.fillStyle=col[q.n];x.fillText(q.n,j*S+20,i*S+21)}else if(q.f)x.fillText('🚩',j*S+20,i*S+21);
+ else if(over&&q.m){x.fillStyle='#ddd';x.fillRect(j*S+1,i*S+1,S-2,S-2);x.fillText('💣',j*S+20,i*S+21)}}));
+x.fillStyle=flag?'#c33':'#357';x.fillRect(10,370,160,40);x.fillStyle='#fff';x.font='bold 18px sans-serif';x.fillText(flag?'🚩 Flag mode ON':'🚩 Flag mode',90,391);x.fillStyle='#357';x.fillRect(190,370,160,40);x.fillStyle='#fff';x.fillText('New game',270,391);
+if(over||won){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,360,360);x.fillStyle='#fff';x.font='bold 34px sans-serif';x.fillText(won?'You win!':'Boom! Tap to retry',180,180)}requestAnimationFrame(L)})();
+</script>
