@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="./images/logo.png"><title>Zaluea | Apps</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151515;color:#fff;font-family:system-ui,sans-serif}
+.top{display:flex;gap:20px;align-items:center;padding:14px 20px;background:#222}.top a{color:#fff;text-decoration:none;font-size:20px}.top .r{margin-left:auto;display:flex;gap:18px}
+h1{text-align:center;font-size:56px;margin:24px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;max-width:900px;margin:20px auto;padding:0 20px}
+.app{background:#272727;border-radius:20px;padding:22px 10px;text-align:center;cursor:pointer;border:2px solid #333}.app:hover{border-color:#6af}.app span{font-size:44px;display:block}
+#view{display:none;max-width:700px;margin:20px auto;padding:20px;background:#222;border-radius:16px}
+button{background:#3a6ee8;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:18px;margin:3px;cursor:pointer}
+input,textarea{background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:10px;font-size:18px;width:100%}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:320px;margin:auto}.calc button{margin:0;padding:18px}
+.disp{background:#111;border-radius:10px;font-size:32px;text-align:right;padding:14px;margin:0 auto 10px;max-width:320px;min-height:64px;overflow:hidden}
+</style></head><body>
+<div class="top"><a href="/">Zaluea</a><div class="r"><a href="games.html">Games</a><a href="apps.html">Apps</a></div></div>
+<h1>Apps</h1>
+<div class="grid" id="grid"></div>
+<div id="view"><button onclick="closeApp()">← Back</button><div id="body" style="margin-top:14px"></div></div>
+<script src="apps.js"></script></body></html>
