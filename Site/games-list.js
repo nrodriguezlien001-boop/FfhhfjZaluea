@@ -13,7 +13,8 @@ var games = [
     {name: "Minesweeper", path: "games/mines/index.html"},
     {name: "Pong", path: "games/pong/index.html"},
     {name: "Tic-Tac-Toe", path: "games/ttt/index.html"},
-    {name: "Pac-Man", path: "games/pacman/index.html"}
+    {name: "Pac-Man", path: "games/pacman/index.html"},
+    {name: "Doom Day (FPS)", path: "games/doomlike/index.html"}
 ];
 
 var glist = document.getElementById("gameslist");
