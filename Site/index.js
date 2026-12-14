@@ -7,7 +7,7 @@ form.addEventListener('submit', async event => {
         scope: __uv$config.prefix
     }).then(reg => waitForActive(reg)).then(() => {
         let url = input.value.trim();
-        if (!isUrl(url)) url = 'https://www.bing.com/search?q=' + encodeURIComponent(url);
+        if (!isUrl(url)) { window.location.href = '/search?q=' + encodeURIComponent(url); return; }
         else if (!(url.startsWith('https://') || url.startsWith('http://'))) url = 'http://' + url;
 
 
