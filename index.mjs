@@ -42,29 +42,7 @@ async function searchDdg(q) {
 }
 
 async function search(q) {
-    try {
-        const d = await searchDdg(q);
-        if (d.length) return d;
-    } catch (e) {}
-    return searchBing(q);
-}
-
-async function searchBing(q) {
-    const r = await fetch('https://www.bing.com/search?setlang=en&cc=us&q=' + encodeURIComponent(q), {
-        headers: { 'user-agent': UA, 'accept-language': 'en-US,en;q=0.9' },
-        signal: AbortSignal.timeout(15000)
-    });
-    const html = await r.text();
-    const out = [];
-    for (const b of html.match(/<li class="b_algo"[\s\S]*?<\/li>/g) || []) {
-        const m = b.match(/<h2[^>]*><a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
-        if (!m) continue;
-        const url = realUrl(m[1]);
-        if (!/^https?:/.test(url)) continue;
-        const p = b.match(/<p[^>]*>([\s\S]*?)<\/p>/);
-        out.push({ url, title: text(m[2]), snippet: p ? text(p[1]) : '' });
-    }
-    return out;
+    return searchDdg(q);
 }
 
 async function searchPage(q) {
