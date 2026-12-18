@@ -56,11 +56,12 @@ ${error ? '<p>' + error + '</p>' : ''}
 ${results.map(r => `<div class=r><a href="#" data-u="${esc(r.url)}">${esc(r.title)}</a><cite>${esc(r.url)}</cite><p>${esc(r.snippet)}</p></div>`).join('')}
 <script src=/uv/uv.bundle.js></script><script src=/uv/uv.config.js></script>
 <script>
-navigator.serviceWorker.register('/sw.js',{scope:__uv$config.prefix}).then(function(reg){
+if(!navigator.serviceWorker){document.body.insertAdjacentHTML('afterbegin','<p>Your browser blocked service workers, so links cannot open through the proxy.</p>')}
+else navigator.serviceWorker.register('/sw.js',{scope:__uv$config.prefix}).then(function(reg){
   var sw=reg.active||reg.waiting||reg.installing;
   window.swReady=new Promise(function(res){ if(!sw||sw.state==='activated')return res();
     sw.addEventListener('statechange',function(){if(sw.state==='activated')res()}); setTimeout(res,5000)});
-});
+},function(){window.swReady=Promise.resolve()});
 document.addEventListener('click',function(e){var a=e.target.closest('a[data-u]'); if(!a)return; e.preventDefault();
   (window.swReady||Promise.resolve()).then(function(){location.href=__uv$config.prefix+__uv$config.encodeUrl(a.dataset.u)})});
 </script>`;
