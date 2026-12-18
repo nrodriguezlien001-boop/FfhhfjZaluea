@@ -3,12 +3,15 @@ const input = form.querySelector('input');
 
 form.addEventListener('submit', async event => {
     event.preventDefault();
+    let query = input.value.trim();
+    if (!query) return;
+    // Plain searches don't need the service worker, so never block on it.
+    if (!isUrl(query)) { window.location.href = '/search?q=' + encodeURIComponent(query); return; }
     window.navigator.serviceWorker.register('./sw.js', {
         scope: __uv$config.prefix
-    }).then(reg => waitForActive(reg)).then(() => {
-        let url = input.value.trim();
-        if (!isUrl(url)) { window.location.href = '/search?q=' + encodeURIComponent(url); return; }
-        else if (!(url.startsWith('https://') || url.startsWith('http://'))) url = 'http://' + url;
+    }).then(reg => waitForActive(reg)).catch(() => {}).then(() => {
+        let url = query;
+        if (!(url.startsWith('https://') || url.startsWith('http://'))) url = 'http://' + url;
 
 
         window.location.href = __uv$config.prefix + __uv$config.encodeUrl(url);
